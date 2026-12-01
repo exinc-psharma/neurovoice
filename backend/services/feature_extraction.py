@@ -19,7 +19,7 @@ best_exp_c_pipeline.joblib.
 from typing import Dict, List, Optional
 import numpy as np
 import librosa
-from scipy.signal import find_peaks
+from scipy.signal import find_peaks, correlate
 
 
 N_FFT: int = 512
@@ -100,7 +100,7 @@ def extract_all_acoustic_features(y: np.ndarray, sr: int = TARGET_SR, n_mfcc: in
     # ------------------------------------------------------------
     # 3. Pitch (F0) & Voicing Statistics
     # ------------------------------------------------------------
-    corr = np.correlate(y, y, mode='full')[len(y)-1:]
+    corr = correlate(y, y, mode='full', method='fft')[len(y)-1:]
     min_lag = int(sr / 400)
     max_lag = int(sr / 70)
     peak_lag = min_lag + int(np.argmax(corr[min_lag:max_lag])) if len(corr) > max_lag else 0
